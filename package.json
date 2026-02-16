@@ -1,0 +1,26 @@
+{
+  "name": "image-editor",
+  "version": "1.0.0",
+  "description": "Instagram-style image editor with filters and effects - Client-side only, no upload needed",
+  "main": "public/index.html",
+  "type": "module",
+  "scripts": {
+    "dev": "python -m http.server 3000",
+    "start": "python -m http.server 3000"
+  },
+  "keywords": [
+    "image-editor",
+    "photo-editor",
+    "canvas",
+    "filters",
+    "instagram",
+    "client-side",
+    "no-upload"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.x"
+  }
+}

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📸 Image Editor - Instagram-style Filters & Effects</title>
+    <meta name="description" content="Edit photos in browser with filters and effects. No upload, 100% client-side processing.">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>📸 Image Editor</h1>
+            <p class="subtitle">Instagram-style filters & effects • 100% client-side • No upload</p>
+        </div>
+    </header>
+
+    <!-- Main Editor -->
+    <div class="editor-container">
+        <div class="container">
+            <!-- Upload Section -->
+            <div id="uploadSection" class="upload-section">
+                <div class="upload-box">
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                    <div class="upload-content">
+                        <div class="upload-icon">📷</div>
+                        <h2>Choose an Image</h2>
+                        <p>Click or drag and drop to get started</p>
+                        <button class="btn-primary" onclick="document.getElementById('fileInput').click()">
+                            Choose File
+                        </button>
+                        <p class="upload-hint">Supports: JPG, PNG, GIF, WebP</p>
+                    </div>
+                </div>
+
+                <!-- Sample Images -->
+                <div class="sample-section">
+                    <h3>Or try with sample images:</h3>
+                    <div class="sample-grid" id="sampleGrid">
+                        <div class="sample-item" data-sample="1">
+                            <div class="sample-placeholder">🌆</div>
+                            <span>Landscape</span>
+                        </div>
+                        <div class="sample-item" data-sample="2">
+                            <div class="sample-placeholder">👤</div>
+                            <span>Portrait</span>
+                        </div>
+                        <div class="sample-item" data-sample="3">
+                            <div class="sample-placeholder">🍔</div>
+                            <span>Food</span>
+                        </div>
+                        <div class="sample-item" data-sample="4">
+                            <div class="sample-placeholder">🌺</div>
+                            <span>Nature</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor Section -->
+            <div id="editorSection" class="editor-section" style="display: none;">
+                <!-- Canvas Area -->
+                <div class="canvas-area">
+                    <canvas id="canvas"></canvas>
+                    <div class="canvas-overlay">
+                        <div class="canvas-info">
+                            <span id="imageDimensions"></span>
+                            <span id="imageSize"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls-area">
+                    <!-- Tabs -->
+                    <div class="tabs">
+                        <button class="tab active" data-tab="filters">
+                            🎨 Filters
+                        </button>
+                        <button class="tab" data-tab="adjust">
+                            ⚙️ Adjust
+                        </button>
+                        <button class="tab" data-tab="crop">
+                            ✂️ Crop
+                        </button>
+                        <button class="tab" data-tab="effects">
+                            ✨ Effects
+                        </button>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content">
+                        <!-- Filters Tab -->
+                        <div id="filtersTab" class="tab-pane active">
+                            <div class="filters-grid" id="filtersGrid">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Adjust Tab -->
+                        <div id="adjustTab" class="tab-pane">
+                            <div class="adjustments">
+                                <div class="adjustment-item">
+                                    <label>Brightness</label>
+                                    <input type="range" id="brightness" min="0" max="200" value="100">
+                                    <span id="brightnessValue">100%</span>
+                                </div>
+                                <div class="adjustment-item">
+                                    <label>Contrast</label>
+                                    <input type="range" id="contrast" min="0" max="200" value="100">
+                                    <span id="contrastValue">100%</span>
+                                </div>
+                                <div class="adjustment-item">
+                                    <label>Saturation</label>
+                                    <input type="range" id="saturation" min="0" max="200" value="100">
+                                    <span id="saturationValue">100%</span>
+                                </div>
+                                <div class="adjustment-item">
+                                    <label>Hue</label>
+                                    <input type="range" id="hue" min="0" max="360" value="0">
+                                    <span id="hueValue">0°</span>
+                                </div>
+                                <div class="adjustment-item">
+                                    <label>Blur</label>
+                                    <input type="range" id="blur" min="0" max="10" value="0" step="0.5">
+                                    <span id="blurValue">0px</span>
+                                </div>
+                                <button class="btn-reset" onclick="resetAdjustments()">
+                                    Reset All
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Crop Tab -->
+                        <div id="cropTab" class="tab-pane">
+                            <div class="crop-options">
+                                <h4>Aspect Ratio</h4>
+                                <div class="ratio-grid">
+                                    <button class="ratio-btn" data-ratio="free">Free</button>
+                                    <button class="ratio-btn" data-ratio="1:1">1:1</button>
+                                    <button class="ratio-btn" data-ratio="4:3">4:3</button>
+                                    <button class="ratio-btn" data-ratio="16:9">16:9</button>
+                                    <button class="ratio-btn" data-ratio="9:16">9:16</button>
+                                </div>
+                                <div class="crop-actions">
+                                    <button class="btn-secondary" onclick="applyCrop()">
+                                        ✓ Apply Crop
+                                    </button>
+                                    <button class="btn-secondary" onclick="cancelCrop()">
+                                        ✕ Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Effects Tab -->
+                        <div id="effectsTab" class="tab-pane">
+                            <div class="effects-grid">
+                                <button class="effect-btn" data-effect="flip-h">
+                                    ↔️ Flip Horizontal
+                                </button>
+                                <button class="effect-btn" data-effect="flip-v">
+                                    ↕️ Flip Vertical
+                                </button>
+                                <button class="effect-btn" data-effect="rotate-left">
+                                    ↶ Rotate Left
+                                </button>
+                                <button class="effect-btn" data-effect="rotate-right">
+                                    ↷ Rotate Right
+                                </button>
+                                <button class="effect-btn" data-effect="grayscale">
+                                    ⚫ Grayscale
+                                </button>
+                                <button class="effect-btn" data-effect="sepia">
+                                    🟤 Sepia
+                                </button>
+                                <button class="effect-btn" data-effect="invert">
+                                    🔄 Invert
+                                </button>
+                                <button class="effect-btn" data-effect="pixelate">
+                                    🟦 Pixelate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn-secondary" onclick="loadNewImage()">
+                        📁 New Image
+                    </button>
+                    <button class="btn-secondary" onclick="resetImage()">
+                        🔄 Reset
+                    </button>
+                    <button class="btn-primary" onclick="downloadImage()">
+                        💾 Download
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="features" id="features">
+        <div class="container">
+            <h2>Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Instagram Filters</h3>
+                    <p>15+ professional filters like Clarendon, Gingham, Moon, and more</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚙️</div>
+                    <h3>Fine-tune Controls</h3>
+                    <p>Adjust brightness, contrast, saturation, hue, and blur</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✂️</div>
+                    <h3>Crop & Rotate</h3>
+                    <p>Multiple aspect ratios, flip, and rotate options</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>100% Private</h3>
+                    <p>All processing happens in your browser. No upload to server</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Lightning Fast</h3>
+                    <p>Real-time preview with Canvas API acceleration</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3>Export Anywhere</h3>
+                    <p>Download as JPG or PNG in original quality</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>📸 Image Editor - Made with Canvas API</p>
+            <p>100% Client-side • No Upload • Privacy First</p>
+        </div>
+    </footer>
+
+    <script src="/js/filters.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
